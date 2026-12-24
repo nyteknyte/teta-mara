@@ -1071,7 +1071,7 @@
             -webkit-appearance: none;
             border: none;
             border-radius: 20px;
-            padding: 15px 8px 14px;
+            padding: 15px 4px 14px;
             font-family: 'Berkshire Swash', 'Marck Script', cursive;
             font-size: clamp(1.02rem, 4.25vw, 1.16rem);
             font-weight: 400;
@@ -1121,15 +1121,103 @@
             outline-offset: 3px;
         }
 
-        .letter-signature {
-            font-family: 'Marck Script', cursive;
-            font-size: clamp(1.16rem, 4.7vw, 1.32rem);
-            color: #3a2618;
-            margin-bottom: 0 !important;
+        .letter-overlay.visible .letter-content p:nth-child(5) { transition-delay: 4300ms; }
+
+        /* Kad se vrati na već pročitano pismo, sve je odmah tu */
+        .letter-overlay.again .letter-content p,
+        .letter-overlay.again .signature-flourish,
+        .letter-overlay.again .letter-actions { transition-delay: 0ms !important; transition-duration: 700ms !important; }
+
+        .btn-home {
+            grid-column: 1 / -1;
+            justify-self: center;
+            appearance: none;
+            -webkit-appearance: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 3px;
+            padding: 11px 18px;
+            border: none;
+            background: none;
+            font-family: 'Berkshire Swash', 'Marck Script', cursive;
+            font-size: clamp(1rem, 4.1vw, 1.1rem);
+            color: #7b4a2b;
+            cursor: pointer;
         }
 
-        .letter-overlay.visible .letter-content p:nth-child(5) { transition-delay: 4300ms; }
-        .letter-overlay.visible .letter-content p:nth-child(6) { transition-delay: 4700ms; }
+        .btn-home svg { width: 25px; height: 25px; flex: none; }
+        .btn-home:active { transform: scale(0.97); }
+
+        /* ============================================================
+           ZAVRŠNI ZASLON: SAMO KUĆICA I POZDRAV NA NEBU
+           ============================================================ */
+        .home-words {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(8.5% + 62px);
+            bottom: calc(min(100vw, 62dvh) * 1.03);
+            z-index: 35;
+            margin: 0;
+            padding: 0 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            font-size: clamp(2.3rem, min(11.6vw, 7.4dvh), 4rem);
+            line-height: 1.14;
+            text-align: center;
+            color: #fff0cd;
+            text-shadow: 0 0 22px rgba(255, 214, 130, 0.45), 0 2px 10px rgba(6, 14, 34, 0.7);
+        }
+
+        .home-words span { display: block; }
+
+        .home-words i {
+            display: inline-block;
+            font-style: normal;
+            opacity: 0;
+            filter: blur(7px);
+            transform: translate3d(0, 10px, 0);
+            transition: opacity 500ms ease, filter 500ms ease, transform 500ms ease;
+        }
+
+        .home-words.visible i {
+            opacity: 1;
+            filter: blur(0);
+            transform: translate3d(0, 0, 0);
+            transition: opacity 1500ms ease var(--d), filter 1500ms ease var(--d), transform 1900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d);
+        }
+
+        .home-back {
+            position: absolute;
+            bottom: max(18px, env(safe-area-inset-bottom) + 10px);
+            left: 50%;
+            transform: translate3d(-50%, 10px, 0);
+            z-index: 38;
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 12px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 236, 190, 0.4);
+            background: rgba(16, 32, 62, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            font-family: 'Berkshire Swash', 'Marck Script', cursive;
+            font-size: 1.02rem;
+            white-space: nowrap;
+            color: #fff0cd;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 900ms ease, transform 900ms ease;
+        }
+
+        .home-back.visible { opacity: 1; pointer-events: auto; transform: translate3d(-50%, 0, 0); }
 
         /* ============================================================
            SCENA 4: 100% KONTRASTNI ROCK SHOW PRANK ("PRIKAŽI POKLON")
@@ -1458,7 +1546,8 @@
 
         .rock-punchline {
             font-family: 'Bebas Neue', 'Montserrat', sans-serif;
-            font-size: clamp(3.7rem, 18.5vw, 6.4rem);
+            font-size: clamp(3.1rem, 16.4vw, 6.4rem);
+            white-space: nowrap;
             font-weight: 400;
             letter-spacing: 0.06em;
             line-height: 0.98;
@@ -2144,6 +2233,10 @@
             </div>
         </div>
 
+        <!-- Završni zaslon: pozdrav iznad kućice -->
+        <h2 id="home-words" class="home-words" aria-hidden="true"><span><i style="--d:0ms">Do</i> <i style="--d:450ms">iduće</i> <i style="--d:900ms">godine,</i></span><span><i style="--d:1900ms">ho</i> <i style="--d:2500ms">ho</i> <i style="--d:3100ms">ho!</i></span></h2>
+        <button id="home-back-btn" type="button" class="home-back" tabindex="-1">Natrag na pismo</button>
+
         <!-- Pismo u snijegu: sjaj ispod, a znak za dodir iznad omotnice -->
         <div id="letter-spot" class="letter-spot">
             <span class="spot-ring" aria-hidden="true"></span>
@@ -2188,14 +2281,13 @@
             <div class="letter-content">
                 <p class="letter-salutation">Draga Teta Maro,</p>
 
-                <p class="letter-body-p">Svake godine nekoliko poklona zapne negdje na putu i ne stigne do Božića. Ove godine, nažalost, među njima je i tvoj. A kako meni upravo počinje godišnji, prije Nove godine ga nećeš vidjeti.</p>
+                <p class="letter-body-p">Svake godine nekoliko poklona zapne negdje na putu i ne stigne do Božića. Ove godine, nažalost, među njima je i tvoj. Još gore za tebe, meni upravo počinje godišnji, tako da ga prije Nove godine nećeš vidjeti.</p>
 
-                <p class="letter-body-p">Kroz sve ove godine primijetio sam da najčešće zapnu baš pokloni za posebne osobe. Valjda zato što takav poklon ne može biti bilo kakav, pa mu treba malo više vremena. Zato izdrži još koji tjedan, isplatit će se.</p>
+                <p class="letter-body-p">Ali nije sve tako tmurno. Kroz ove godine primijetio sam da najčešće zapnu baš pokloni za posebne osobe. Valjda zato što takav poklon ne može biti bilo kakav, pa mu treba malo više vremena. Dobrim stvarima uvijek treba vremena!</p>
 
                 <p class="letter-body-p">Ako si nestrpljiva, a ne bih ti zamjerio, dolje lijevo možeš odmah saznati što te čeka. Ako ipak voliš iznenađenja, desno možeš provjeriti dokle je poklon stigao.</p>
 
-                <p class="letter-signoff">Do iduće godine, ho ho hooo!</p>
-                <p class="letter-signature">Djed Božićnjak</p>
+                <p class="letter-signoff">Djed Božićnjak</p>
             </div>
 
             <div class="signature-flourish" aria-hidden="true">
@@ -2223,6 +2315,14 @@
                     </svg>
                     <span>Lokacija poklona</span>
                 </button>
+                <button id="btn-home" type="button" class="btn-home">
+                    <svg viewBox="0 0 26 26" aria-hidden="true">
+                        <path d="M17.5 5.5h3.2v5h-3.2z" fill="#7a5a4a"/><path d="M5 12.5L13 5l8 7.5V22H5z" fill="#8a5a3a"/>
+                        <path d="M2.6 13.6L13 3.6l10.400 10" fill="none" stroke="#b3232b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M10.5 22v-5.5a2.5 2.5 0 0 1 5 0V22z" fill="#ffc45c"/>
+                    </svg>
+                    <span>Natrag do kućice</span>
+                </button>
             </div>
         </article>
     </section>
@@ -2247,7 +2347,7 @@
             <div class="rock-words">
                 <div id="rock-setup" class="rock-setup"></div>
                 <div class="rock-after">
-                    <div id="rock-punchline" class="rock-punchline">NEMA ŠANSE!</div>
+                    <div id="rock-punchline" class="rock-punchline">NE TAKO LAKO!</div>
                     <div id="rock-sub" class="rock-sub"></div>
                 </div>
             </div>
@@ -2423,6 +2523,9 @@
             const letterSpot = byId('letter-spot');
             const letterSpotBtn = byId('letter-spot-btn');
             const spotDrift = byId('spot-drift');
+            const homeWords = byId('home-words');
+            const homeBackBtn = byId('home-back-btn');
+            const btnHome = byId('btn-home');
 
             const letterOverlay = document.getElementById('letter-overlay');
             const btnGift = document.getElementById('btn-gift');
@@ -2460,7 +2563,7 @@
                ============================================================ */
             const state = {
                 initialized: false,
-                phase: 'intro', // 'intro' | 'ready_to_tap' | 'evening' | 'santa_flight' | 'letter_in_snow' | 'approaching' | 'envelope_sealed' | 'envelope_opened' | 'letter_open' | 'rock_show' | 'trip'
+                phase: 'intro', // 'intro' | 'ready_to_tap' | 'evening' | 'santa_flight' | 'letter_in_snow' | 'approaching' | 'envelope_sealed' | 'envelope_opened' | 'letter_open' | 'rock_show' | 'trip' | 'home'
                 canTapEarly: false,
                 snowTheme: 'dark',
                 timeouts: [],
@@ -2472,15 +2575,13 @@
                 musicPlaying: false,
                 musicTimer: null,
                 musicNoteIndex: 0,
-                rockPlaying: false,
-                rockTimer: null,
-                rockStep: 0,
                 rockLightsOn: false,
                 rockStartedAt: 0,
                 rockLine: 0,
                 snowAlpha: 1,
                 waves: null,
                 wind: null,
+                cozyBus: null,
                 songBuffer: null,
                 songSource: null,
                 songGain: null,
@@ -2968,7 +3069,7 @@
                 const filter = audioCtx.createBiquadFilter();
                 filter.type = 'lowpass';
                 filter.frequency.setValueAtTime(1600, now);
-                filter.connect(state.masterGain);
+                filter.connect(state.cozyBus || state.masterGain);
 
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
@@ -3028,6 +3129,8 @@
                 if (state.musicPlaying || !ensureAudioContext()) return;
                 state.musicPlaying = true;
                 state.musicNoteIndex = 0;
+                state.cozyBus = state.audioCtx.createGain();
+                state.cozyBus.connect(state.masterGain);
                 muteBtn.classList.add('visible');
 
                 function nextNote() {
@@ -3042,6 +3145,13 @@
 
             function stopCozyMusic() {
                 state.musicPlaying = false;
+                if (state.cozyBus) {
+                    // I note koje još zvone utihnu odmah
+                    const now = state.audioCtx.currentTime;
+                    state.cozyBus.gain.setValueAtTime(1, now);
+                    state.cozyBus.gain.setTargetAtTime(0, now, 0.09);
+                    state.cozyBus = null;
+                }
                 if (state.musicTimer) {
                     window.clearTimeout(state.musicTimer);
                     state.musicTimer = null;
@@ -3067,7 +3177,7 @@
                     );
                     if (decoding && decoding.catch) decoding.catch(() => {});
                 } catch (err) {
-                    // Ako se pjesma ne može učitati, svira rezervni sintetizirani rif
+                    // Ako se pjesma ne može učitati, pozornica radi bez zvuka
                 }
             }
 
@@ -3080,7 +3190,9 @@
                 source.loop = true;
                 source.loopStart = SONG.loopStart;
                 source.loopEnd = SONG.loopEnd;
-                gain.gain.setValueAtTime(SONG.volume, startAt);
+                // Mekani ulazak, bez udarca na početku
+                gain.gain.setValueAtTime(0, startAt);
+                gain.gain.linearRampToValueAtTime(SONG.volume, startAt + 0.24);
                 source.connect(gain);
                 gain.connect(state.masterGain);
                 source.start(startAt);
@@ -3088,6 +3200,11 @@
                 state.songGain = gain;
                 state.songStartAt = startAt;
                 state.songLastBeat = 0;
+            }
+
+            function startRockShowMusic() {
+                if (state.songSource || !state.songBuffer || !ensureAudioContext()) return;
+                startSong();
             }
 
             function stopSong() {
@@ -3110,266 +3227,6 @@
                 window.setTimeout(() => rockPunchline.classList.remove('beat-pulse'), 90);
                 if (beat % 4 === 0) {
                     spawnRockPyro(canvasW * (0.2 + Math.random() * 0.6), canvasH * 0.88, 12);
-                }
-            }
-
-            /* ============================================================
-               REZERVNI SINTETIZIRANI RIF (AKO SE MP3 NE MOŽE UČITATI)
-               ============================================================ */
-            let cachedDistortionCurve = null;
-            function getDistortionCurve(amount) {
-                if (cachedDistortionCurve) return cachedDistortionCurve;
-                const k = amount || 55;
-                const nSamples = 44100;
-                const curve = new Float32Array(nSamples);
-                const deg = Math.PI / 180;
-                for (let i = 0; i < nSamples; i++) {
-                    const x = (i * 2) / nSamples - 1;
-                    curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
-                }
-                cachedDistortionCurve = curve;
-                return curve;
-            }
-
-            function playAmpSwitchClick() {
-                const audioCtx = ensureAudioContext();
-                if (!audioCtx || !state.masterGain) return;
-                const now = audioCtx.currentTime;
-
-                const clickOsc = audioCtx.createOscillator();
-                const clickGain = audioCtx.createGain();
-                clickOsc.type = 'square';
-                clickOsc.frequency.setValueAtTime(160, now);
-                clickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.035);
-                clickGain.gain.setValueAtTime(0.14, now);
-                clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-                clickOsc.connect(clickGain);
-                clickGain.connect(state.masterGain);
-                clickOsc.start(now);
-                clickOsc.stop(now + 0.045);
-
-                const humOsc = audioCtx.createOscillator();
-                const humGain = audioCtx.createGain();
-                humOsc.type = 'sawtooth';
-                humOsc.frequency.setValueAtTime(55, now + 0.03);
-                humGain.gain.setValueAtTime(0.0001, now + 0.03);
-                humGain.gain.linearRampToValueAtTime(0.022, now + 0.08);
-                humGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-                humOsc.connect(humGain);
-                humGain.connect(state.masterGain);
-                humOsc.start(now + 0.03);
-                humOsc.stop(now + 0.36);
-            }
-
-            function playRockGuitarChord(freqs, duration, volume) {
-                const audioCtx = state.audioCtx;
-                if (!audioCtx || !state.masterGain) return;
-                const now = audioCtx.currentTime;
-
-                const shaper = audioCtx.createWaveShaper();
-                shaper.curve = getDistortionCurve(65);
-                shaper.oversample = '2x';
-
-                const ampFilter = audioCtx.createBiquadFilter();
-                ampFilter.type = 'lowpass';
-                ampFilter.frequency.setValueAtTime(2500, now);
-                ampFilter.Q.setValueAtTime(1.4, now);
-
-                const chordGain = audioCtx.createGain();
-                chordGain.gain.setValueAtTime(0.0001, now);
-                chordGain.gain.linearRampToValueAtTime(volume || 0.14, now + 0.012);
-                chordGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-                shaper.connect(ampFilter);
-                ampFilter.connect(chordGain);
-                chordGain.connect(state.masterGain);
-
-                freqs.forEach((f, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
-                    osc.frequency.setValueAtTime(f, now);
-                    osc.detune.setValueAtTime((idx - 1) * 5, now);
-                    osc.connect(shaper);
-                    osc.start(now);
-                    osc.stop(now + duration + 0.02);
-                });
-            }
-
-            function playRockBass(freq, duration, volume) {
-                const audioCtx = state.audioCtx;
-                if (!audioCtx || !state.masterGain) return;
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const filter = audioCtx.createBiquadFilter();
-                const gain = audioCtx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(freq, now);
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(380, now);
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(volume || 0.22, now + 0.01);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-                osc.connect(filter);
-                filter.connect(gain);
-                gain.connect(state.masterGain);
-                osc.start(now);
-                osc.stop(now + duration + 0.02);
-            }
-
-            function playRockKick() {
-                const audioCtx = state.audioCtx;
-                if (!audioCtx || !state.masterGain) return;
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(145, now);
-                osc.frequency.exponentialRampToValueAtTime(42, now + 0.13);
-                gain.gain.setValueAtTime(0.38, now);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-                osc.connect(gain);
-                gain.connect(state.masterGain);
-                osc.start(now);
-                osc.stop(now + 0.2);
-            }
-
-            function playRockSnare() {
-                const audioCtx = state.audioCtx;
-                if (!audioCtx || !state.masterGain) return;
-                const now = audioCtx.currentTime;
-                const bufSize = Math.floor(audioCtx.sampleRate * 0.16);
-                const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = buffer;
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'highpass';
-                filter.frequency.setValueAtTime(1100, now);
-                const nGain = audioCtx.createGain();
-                nGain.gain.setValueAtTime(0.22, now);
-                nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
-                noise.connect(filter);
-                filter.connect(nGain);
-                nGain.connect(state.masterGain);
-                noise.start(now);
-
-                const body = audioCtx.createOscillator();
-                const bGain = audioCtx.createGain();
-                body.type = 'triangle';
-                body.frequency.setValueAtTime(195, now);
-                body.frequency.exponentialRampToValueAtTime(110, now + 0.09);
-                bGain.gain.setValueAtTime(0.18, now);
-                bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-                body.connect(bGain);
-                bGain.connect(state.masterGain);
-                body.start(now);
-                body.stop(now + 0.11);
-            }
-
-            function playRockHiHat(open) {
-                const audioCtx = state.audioCtx;
-                if (!audioCtx || !state.masterGain) return;
-                const now = audioCtx.currentTime;
-                const dur = open ? 0.16 : 0.045;
-                const bufSize = Math.floor(audioCtx.sampleRate * dur);
-                const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = buffer;
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'highpass';
-                filter.frequency.setValueAtTime(6800, now);
-                const gain = audioCtx.createGain();
-                gain.gain.setValueAtTime(open ? 0.09 : 0.055, now);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(state.masterGain);
-                noise.start(now);
-            }
-
-            function playRockCrash() {
-                const audioCtx = state.audioCtx;
-                if (!audioCtx || !state.masterGain) return;
-                const now = audioCtx.currentTime;
-                const dur = 0.72;
-                const bufSize = Math.floor(audioCtx.sampleRate * dur);
-                const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = buffer;
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'bandpass';
-                filter.frequency.setValueAtTime(5200, now);
-                filter.Q.setValueAtTime(0.65, now);
-                const gain = audioCtx.createGain();
-                gain.gain.setValueAtTime(0.18, now);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(state.masterGain);
-                noise.start(now);
-            }
-
-            const ROCK_CHORDS = [
-                { root: 110.00, notes: [110.00, 164.81, 220.00] }, // A5
-                { root: 130.81, notes: [130.81, 196.00, 261.63] }, // C5
-                { root: 98.00,  notes: [98.00,  146.83, 196.00] }, // G5
-                { root: 146.83, notes: [146.83, 220.00, 293.66] }  // D5
-            ];
-
-            function startRockShowMusic() {
-                if (state.rockPlaying || !ensureAudioContext()) return;
-                state.rockPlaying = true;
-                if (state.songBuffer) {
-                    startSong();
-                    return;
-                }
-                state.rockStep = 0;
-                const stepMs = 188;
-
-                function tick() {
-                    if (!state.rockPlaying) return;
-                    const s = state.rockStep % 32;
-                    const bar = Math.floor(s / 8);
-                    const beatInBar = s % 8;
-                    const chord = ROCK_CHORDS[bar];
-
-                    if (s === 0) playRockCrash();
-                    if (beatInBar === 0 || beatInBar === 3 || beatInBar === 4) playRockKick();
-                    if (beatInBar === 2 || beatInBar === 6) playRockSnare();
-                    playRockHiHat(beatInBar === 7);
-
-                    if (beatInBar === 0 || beatInBar === 3 || beatInBar === 4 || beatInBar === 6) {
-                        const dur = beatInBar === 0 ? 0.34 : 0.22;
-                        playRockGuitarChord(chord.notes, dur, 0.135);
-                        playRockBass(chord.root * 0.5, dur + 0.05, 0.22);
-                    }
-
-                    if (rockStage.classList.contains('full-blast') && (beatInBar === 0 || beatInBar === 4)) {
-                        rockPunchline.classList.add('beat-pulse');
-                        window.setTimeout(() => rockPunchline.classList.remove('beat-pulse'), 90);
-                        if (s === 0 || s === 16) {
-                            spawnRockPyro(canvasW * (0.2 + Math.random() * 0.6), canvasH * 0.88, 12);
-                        }
-                    }
-
-                    state.rockStep++;
-                    state.rockTimer = window.setTimeout(tick, stepMs);
-                }
-                tick();
-            }
-
-            function stopRockShowMusic() {
-                state.rockPlaying = false;
-                stopSong();
-                if (state.rockTimer) {
-                    window.clearTimeout(state.rockTimer);
-                    state.rockTimer = null;
                 }
             }
 
@@ -3731,6 +3588,7 @@
                 flight: 8.6,         // trajanje leta
                 fall: 5.4,           // trajanje pada pisma
                 approach: 3.8,       // kamera se spušta do pisma
+                pullBack: 4.6,       // povratak do kućice na kraju
                 letterScale: 0.165   // veličina pisma u daljini
             };
             // Koliko brzo se koji sloj povećava (dubina)
@@ -3794,6 +3652,7 @@
                 letterSpot.classList.remove('landed', 'ready', 'leaving');
                 letterSpot.style.transform = '';
                 letterSpotBtn.tabIndex = -1;
+                hideHomeWords();
                 stopWind();
             }
 
@@ -3816,6 +3675,42 @@
                 stopWind();
             }
 
+            function hideHomeWords() {
+                homeWords.classList.remove('visible');
+                homeWords.setAttribute('aria-hidden', 'true');
+                homeBackBtn.classList.remove('visible');
+                homeBackBtn.tabIndex = -1;
+            }
+
+            // Završetak: pismo se spusti, ostane samo kućica i "Do iduće godine"
+            function goHome(e) {
+                if (e) e.stopPropagation();
+                if (state.phase !== 'letter_open') return;
+                resetNight();
+                state.phase = 'home';
+                nightScene.style.opacity = '0';
+                Object.assign(anim.night, { active: true, stage: 'return', elapsed: 0, clock: 0, zoom: 1 });
+                playPaperRustle(0, 0.5);
+                startWind();
+                letterOverlay.classList.remove('visible');
+                letterOverlay.classList.add('again');
+                letterOverlay.setAttribute('aria-hidden', 'true');
+            }
+
+            function leaveHome(e) {
+                if (e) e.stopPropagation();
+                if (state.phase !== 'home' || anim.night.stage !== 'calm') return;
+                state.phase = 'letter_open';
+                hideHomeWords();
+                stopWind();
+                Object.assign(anim.night, { stage: 'leave', elapsed: 0 });
+                playPaperRustle(0.3, 0.4);
+                registerTimeout(() => {
+                    letterOverlay.classList.add('visible');
+                    letterOverlay.setAttribute('aria-hidden', 'false');
+                }, 700);
+            }
+
             function updateNight(dt) {
                 const n = anim.night;
                 if (!n.active) return;
@@ -3823,10 +3718,44 @@
                 n.clock += dt;
                 const spot = letterSpotPoint();
 
-                if (n.stage !== 'approach') {
+                if (n.stage !== 'approach' && n.stage !== 'return' && n.stage !== 'leave') {
                     // Jedva primjetno približavanje daje dubinu
                     n.zoom = 1 + 0.07 * (1 - Math.exp(-n.clock / 14));
                     setNightCamera(n.zoom, 0, 0);
+                }
+
+                if (n.stage === 'return' || n.stage === 'leave') {
+                    // Kamera se odmakne od snijega do kućice, ili se vrati pismu
+                    const back = n.stage === 'return';
+                    const t = Math.min(1, n.elapsed / (back ? NIGHT.pullBack : 1.5));
+                    const near = back ? 1 - easeInOut(t) : easeInOut(t);
+                    const zoom = Math.pow(back ? 3.4 : 1.9, near);
+                    const f = 1 - 1 / zoom;
+                    setNightCamera(zoom, (canvasW / 2 - spot.x) * f, (canvasH * 0.46 - spot.y) * f);
+                    nightScene.style.opacity = String(back ? smooth(t / 0.42) : 1 - smooth((t - 0.25) / 0.7));
+                    state.snowAlpha = back ? Math.abs(1 - 2 * clamp01(t / 0.6)) : Math.abs(1 - 2 * t);
+                    if (t > (back ? 0.3 : 0.5) && state.snowTheme !== (back ? 'dark' : 'light')) {
+                        state.snowTheme = back ? 'dark' : 'light';
+                        setControlTheme(state.snowTheme);
+                    }
+                    if (t >= 1) {
+                        state.snowAlpha = 1;
+                        if (back) {
+                            Object.assign(n, { stage: 'calm', elapsed: 0, clock: 0, zoom: 1 });
+                            homeWords.classList.add('visible');
+                            homeWords.setAttribute('aria-hidden', 'false');
+                            registerTimeout(() => {
+                                if (state.phase !== 'home') return;
+                                homeBackBtn.classList.add('visible');
+                                homeBackBtn.tabIndex = 0;
+                            }, 5200);
+                        } else {
+                            n.active = false;
+                            n.stage = 'off';
+                            nightScene.style.visibility = 'hidden';
+                        }
+                    }
+                    return;
                 }
 
                 const restScale = NIGHT.letterScale * n.zoom;
@@ -4019,7 +3948,7 @@
                 if (state.phase === 'rock_show') return;
                 clearAllTimers();
                 stopCozyMusic();
-                stopRockShowMusic();
+                stopSong();
 
                 state.phase = 'rock_show';
                 state.rockLightsOn = false;
@@ -4035,13 +3964,7 @@
                 rockStage.classList.add('active');
                 rockStage.setAttribute('aria-hidden', 'false');
 
-                // 0.72s: klik pojačala pred eksploziju
-                registerRockTimeout(() => {
-                    if (state.phase !== 'rock_show') return;
-                    playAmpSwitchClick();
-                }, 720);
-
-                // 1.05s: centralni reflektor + početak "Fly Away" rifa
+                // Kratak mrak, pa reflektor i "Fly Away" zajedno
                 registerRockTimeout(() => {
                     if (state.phase !== 'rock_show') return;
                     state.rockLightsOn = true;
@@ -4053,12 +3976,11 @@
                     // Drugi akord rifa: druga rečenica
                     registerRockTimeout(() => swapText(rockSetup, 'Tvoj poklon je...'), SONG.dropAt * 500 - 180);
 
-                    // Točno kad upadne bend: poklopac odleti, "NEMA ŠANSE!"
+                    // Točno kad upadne bend: poklopac odleti, "NE TAKO LAKO!"
                     const dropMs = SONG.dropAt * 1000 + 20;
                     registerRockTimeout(() => {
                         if (state.phase !== 'rock_show') return;
                         rockStage.classList.add('full-blast');
-                        if (!state.songSource) playRockCrash();
                         triggerRockFlash();
                         confettiFromBox(70);
                         spawnRockPyro(canvasW * 0.22, canvasH * 0.9, 24);
@@ -4070,14 +3992,14 @@
                         if (state.phase !== 'rock_show') return;
                         rockBackBtn.classList.add('visible');
                     }, dropMs + 1350);
-                }, 1050);
+                }, 450);
             }
 
             function exitRockShow(e) {
                 if (e) e.stopPropagation();
                 if (state.phase !== 'rock_show') return;
 
-                stopRockShowMusic();
+                stopSong();
                 state.rockTimeouts.forEach((id) => window.clearTimeout(id));
                 state.rockTimeouts = [];
                 state.rockLightsOn = false;
@@ -4446,7 +4368,7 @@
             function runIntroSequence() {
                 clearAllTimers();
                 stopCozyMusic();
-                stopRockShowMusic();
+                stopSong();
 
                 state.phase = 'intro';
                 state.canTapEarly = false;
@@ -4471,7 +4393,7 @@
                 envelopeAnchor.style.transform = 'translate3d(0, 0, 0) scale(0.24)';
                 envelopeBox.classList.remove('flap-opened', 'letter-pulled');
                 envelopeHint.classList.remove('visible');
-                letterOverlay.classList.remove('visible');
+                letterOverlay.classList.remove('visible', 'again');
                 letterOverlay.setAttribute('aria-hidden', 'true');
 
                 bokehLayer.classList.remove('hidden-soft');
@@ -4526,7 +4448,7 @@
                 pointer.y = e.clientY;
                 pointer.active = true;
 
-                if (state.phase === 'evening') {
+                if (state.phase === 'evening' || state.phase === 'home') {
                     spawnMagicDust(e.clientX, e.clientY, 6);
                 } else if (state.phase === 'santa_flight') {
                     spawnSparklerBurst(e.clientX, e.clientY, 12, 0.85);
@@ -4534,10 +4456,6 @@
                 } else if (state.phase === 'rock_show' && state.rockLightsOn) {
                     if (e.target && e.target.closest && (e.target.closest('.control-btn') || e.target.closest('.rock-back-btn'))) return;
                     spawnRockPyro(e.clientX, e.clientY, 22);
-                    playRockCrash();
-                    if (!state.songSource) {
-                        playRockGuitarChord(ROCK_CHORDS[Math.floor(Math.random() * ROCK_CHORDS.length)].notes, 0.25, 0.14);
-                    }
                 }
             });
 
@@ -4563,6 +4481,8 @@
             });
 
             letterSpotBtn.addEventListener('click', approachLetter);
+            btnHome.addEventListener('click', goHome);
+            homeBackBtn.addEventListener('click', leaveHome);
 
             waxSealBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
